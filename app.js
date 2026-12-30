@@ -1,6 +1,9 @@
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
-db.enablePersistence().catch(() => {});           // offline library
+// Safari on iPhone can stall on the streaming connection and the offline cache
+const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+db.settings({ experimentalAutoDetectLongPolling: !iOS, experimentalForceLongPolling: iOS, merge: true });
+if (!iOS) db.enablePersistence().catch(() => {});   // offline library
 const $ = id => document.getElementById(id);
 const col = db.collection('songs');               // one library for everyone
 let songs = [], current = null, pending = null;
@@ -14,8 +17,11 @@ if (location.hash.startsWith('#import=')) {
   history.replaceState(null, '', location.pathname);
 }
 
-col.orderBy('title').onSnapshot(s => { songs = s.docs.map(d => ({ id: d.id, ...d.data() })); list(); },
-  e => say('Library could not load: ' + e.message));
+col.orderBy('title').onSnapshot({ includeMetadataChanges: true }, snap => {
+  songs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  list();
+  say(snap.metadata.fromCache ? 'Not connected to the online database yet…' : `Online: ${snap.size} songs`);
+}, e => say('Library could not load: ' + e.code + ' ' + e.message));
 
 async function save(song) {
   const id = encodeURIComponent(song.url.split(/[?#]/)[0]);   // same link = same song
