@@ -29,8 +29,7 @@ pre b{color:var(--chord)}
 </head>
 <body>
 <main>
-  <section id="login" hidden><h1>OpenChord</h1><p>Sign in to open your song library.</p><button class="main" id="signin">Sign in with Google</button></section>
-  <section id="library" hidden>
+  <section id="library">
     <h1>OpenChord</h1>
     <form class="row" id="add"><input id="url" type="url" placeholder="Paste an Ultimate Guitar link" required><button class="main">Add song</button></form>
     <p id="status" role="status"></p>
@@ -49,7 +48,6 @@ pre b{color:var(--chord)}
   </section>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="app.js"></script>
