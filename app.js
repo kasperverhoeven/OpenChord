@@ -1,10 +1,11 @@
 firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth(), db = firebase.firestore();
+const db = firebase.firestore();
 db.enablePersistence().catch(() => {});           // offline library
 const $ = id => document.getElementById(id);
-let songs = [], current = null, col = null, pending = null, stop = null;
+const col = db.collection('songs');               // one library for everyone
+let songs = [], current = null, pending = null;
 
-const show = view => ['login', 'library', 'player'].forEach(v => $(v).hidden = v !== view);
+const show = view => ['library', 'player'].forEach(v => $(v).hidden = v !== view);
 const say = text => $('status').textContent = text;
 
 // Song sent by the extension's toolbar button arrives in the URL hash
@@ -13,17 +14,8 @@ if (location.hash.startsWith('#import=')) {
   history.replaceState(null, '', location.pathname);
 }
 
-$('signin').onclick = () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => alert(e.message));
-
-auth.onAuthStateChanged(user => {
-  if (stop) stop();
-  if (!user) return show('login');
-  col = db.collection('users').doc(user.uid).collection('songs');
-  show('library');
-  stop = col.orderBy('title').onSnapshot(s => { songs = s.docs.map(d => ({ id: d.id, ...d.data() })); list(); },
-    e => say('Library could not load: ' + e.message));
-  if (pending) { save(pending); pending = null; }
-});
+col.orderBy('title').onSnapshot(s => { songs = s.docs.map(d => ({ id: d.id, ...d.data() })); list(); },
+  e => say('Library could not load: ' + e.message));
 
 async function save(song) {
   const id = encodeURIComponent(song.url.split(/[?#]/)[0]);   // same link = same song
@@ -99,3 +91,5 @@ let size = 15;
 const zoom = d => { size = Math.max(10, Math.min(28, size + d)); $('sheet').style.setProperty('--size', size + 'px'); };
 $('smaller').onclick = () => zoom(-1);
 $('bigger').onclick = () => zoom(1);
+
+if (pending) save(pending);   // song sent by the extension button
