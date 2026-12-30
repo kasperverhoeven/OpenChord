@@ -93,3 +93,18 @@ $('smaller').onclick = () => zoom(-1);
 $('bigger').onclick = () => zoom(1);
 
 if (pending) save(pending);   // song sent by the extension button
+
+// Pasted text: mark the chords on lines that contain only chords
+const CHORD = /^[A-G][#b]?(?:maj|min|m|dim|aug|sus|add|\+|°|[#b]?\d|\(|\))*(?:\/[A-G][#b]?)?$/;
+function markChords(text) {
+  return text.split('\n').map(line => {
+    const words = line.trim().split(/\s+/);
+    const chordLine = words.some(w => CHORD.test(w)) && words.every(w => CHORD.test(w) || /^(\||-|x\d+|\(x\d+\)|N\.?C\.?)$/i.test(w));
+    return chordLine ? line.replace(/\S+/g, w => CHORD.test(w) ? `[ch]${w}[/ch]` : w) : line;
+  }).join('\n');
+}
+$('manual').onsubmit = e => {
+  e.preventDefault();
+  save({ title: $('mtitle').value.trim(), artist: $('martist').value.trim(), content: markChords($('mtext').value), url: 'text-' + Date.now() });
+  e.target.reset();
+};
