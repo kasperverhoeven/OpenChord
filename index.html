@@ -12,7 +12,7 @@
 @media(prefers-color-scheme:dark){:root{--bg:#0f2030;--ink:#e8f0f6;--muted:#93a9bb;--line:#29425a;--chord:#ff8cc3}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px 'Bricolage Grotesque',system-ui,sans-serif}
-main{max-width:760px;margin:auto;padding:20px 16px 140px}
+main{max-width:760px;margin:auto;padding:20px 16px 170px}
 h1{font-size:40px;margin:8px 0 20px}h2{font-size:24px;margin:16px 0 0}
 input,button{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:8px;padding:11px 14px}
 button{cursor:pointer}button.main{background:var(--ink);color:var(--bg)}
@@ -22,8 +22,11 @@ ul{list-style:none;padding:0}li{display:flex;border-bottom:1px solid var(--line)
 li button{border:0;text-align:left}li .open{flex:1}small{display:block;color:var(--muted)}
 pre{font:400 var(--size,15px)/1.6 'Red Hat Mono',monospace;overflow-x:auto}
 pre b{color:var(--chord)}
-#bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
-#bar input{flex:1;min-width:60px;accent-color:var(--chord)}
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.dock>*{max-width:736px;margin-inline:auto}
+.dock.keys>button{margin:0}
+.keys{display:flex;gap:6px;justify-content:center}.keys button{flex:1;max-width:360px;padding:12px 4px}
+#bar label{margin-bottom:8px}#bar input{flex:1;accent-color:var(--chord)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -31,8 +34,8 @@ pre b{color:var(--chord)}
 <main>
   <section id="library">
     <h1>OpenChord</h1>
+    <div id="addview" hidden>
     <form class="row" id="add"><input id="url" type="url" placeholder="Paste an Ultimate Guitar link" required><button class="main">Add song</button></form>
-    <p id="status" role="status"></p>
     <details>
       <summary style="cursor:pointer;margin-bottom:12px">No extension? Paste the text yourself</summary>
       <form id="manual">
@@ -41,18 +44,23 @@ pre b{color:var(--chord)}
         <button class="main">Save song</button>
       </form>
     </details>
+    </div>
+    <p id="status" role="status"></p>
+    <div id="songsview">
     <input id="search" type="search" placeholder="Search your songs" style="width:100%">
     <ul id="songs"></ul>
+    </div>
+    <nav class="dock keys"><button id="tabsongs" class="main">My songs</button><button id="tabadd">Add song</button></nav>
   </section>
   <section id="player" hidden>
-    <button id="back">Back to library</button>
     <h2 id="title"></h2><small id="meta"></small>
     <pre id="sheet"></pre>
-    <div class="row"><button class="main" id="replay">Replay</button><button id="menu">Back to menu</button></div>
-    <div id="bar" class="row">
-      <button class="main" id="play">Play</button>
-      <input id="speed" type="range" min="4" max="100" aria-label="Scroll speed">
-      <button id="smaller" aria-label="Smaller text">A−</button><button id="bigger" aria-label="Larger text">A+</button>
+    <div id="bar" class="dock">
+      <label class="row">Speed <input id="speed" type="range" min="4" max="100"></label>
+      <div class="keys">
+        <button id="back">Menu</button><button id="replay">Replay</button><button class="main" id="play">Play</button>
+        <button id="smaller" aria-label="Smaller text">A−</button><button id="bigger" aria-label="Larger text">A+</button>
+      </div>
     </div>
   </section>
 </main>
