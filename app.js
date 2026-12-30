@@ -114,3 +114,7 @@ $('manual').onsubmit = e => {
   save({ title: $('mtitle').value.trim(), artist: $('martist').value.trim(), content: markChords($('mtext').value), url: 'text-' + Date.now() });
   e.target.reset();
 };
+
+// Buttons at the end of the song
+$('replay').onclick = () => { setPlaying(false); scrollTo(0, 0); rest = 0; setPlaying(true); };
+$('menu').onclick = () => { $('back').click(); scrollTo(0, 0); };
