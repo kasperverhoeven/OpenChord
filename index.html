@@ -33,6 +33,14 @@ pre b{color:var(--chord)}
     <h1>OpenChord</h1>
     <form class="row" id="add"><input id="url" type="url" placeholder="Paste an Ultimate Guitar link" required><button class="main">Add song</button></form>
     <p id="status" role="status"></p>
+    <details>
+      <summary style="cursor:pointer;margin-bottom:12px">No extension? Paste the text yourself</summary>
+      <form id="manual">
+        <div class="row"><input id="mtitle" placeholder="Title" required><input id="martist" placeholder="Artist"></div>
+        <textarea id="mtext" rows="10" placeholder="Paste chords and lyrics here" required autocorrect="off" autocapitalize="off" spellcheck="false" style="width:100%;margin:8px 0;font:16px 'Red Hat Mono',monospace;color:inherit;background:transparent;border:1px solid var(--line);border-radius:8px;padding:11px"></textarea>
+        <button class="main">Save song</button>
+      </form>
+    </details>
     <input id="search" type="search" placeholder="Search your songs" style="width:100%">
     <ul id="songs"></ul>
   </section>
