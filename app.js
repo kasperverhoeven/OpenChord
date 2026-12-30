@@ -55,7 +55,7 @@ function list() {
     x.onclick = () => confirm(`Delete “${s.title}”?`) && col.doc(s.id).delete();
     li.append(a, x); return li;
   }));
-  if (!songs.length) $('songs').textContent = 'No songs yet. Paste a link above to add your first one.';
+  if (!songs.length) $('songs').textContent = 'No songs yet. Tap “Add song” to add your first one.';
 }
 $('search').oninput = list;
 
@@ -115,6 +115,16 @@ $('manual').onsubmit = e => {
   e.target.reset();
 };
 
-// Buttons at the end of the song
+// Replay from the bottom bar
 $('replay').onclick = () => { setPlaying(false); scrollTo(0, 0); rest = 0; setPlaying(true); };
-$('menu').onclick = () => { $('back').click(); scrollTo(0, 0); };
+
+// Bottom tabs in the menu
+function tab(name) {
+  for (const t of ['songs', 'add']) {
+    $(t + 'view').hidden = t !== name;
+    $('tab' + t).className = t === name ? 'main' : '';
+  }
+  scrollTo(0, 0);
+}
+$('tabsongs').onclick = () => tab('songs');
+$('tabadd').onclick = () => tab('add');
