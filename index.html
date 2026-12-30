@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14324a">
+<title>OpenChord</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Red+Hat+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f9fa;--ink:#14324a;--muted:#5d7387;--line:#d5dee5;--chord:#b0246b;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0f2030;--ink:#e8f0f6;--muted:#93a9bb;--line:#29425a;--chord:#ff8cc3}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:20px 16px 140px}
+h1{font-size:40px;margin:8px 0 20px}h2{font-size:24px;margin:16px 0 0}
+input,button{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:8px;padding:11px 14px}
+button{cursor:pointer}button.main{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:2px solid var(--chord)}
+.row{display:flex;gap:8px;align-items:center}.row input:not([type=range]){flex:1;min-width:0}
+ul{list-style:none;padding:0}li{display:flex;border-bottom:1px solid var(--line)}
+li button{border:0;text-align:left}li .open{flex:1}small{display:block;color:var(--muted)}
+pre{font:400 var(--size,15px)/1.6 'Red Hat Mono',monospace;overflow-x:auto}
+pre b{color:var(--chord)}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+#bar input{flex:1;min-width:60px;accent-color:var(--chord)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <section id="login" hidden><h1>OpenChord</h1><p>Sign in to open your song library.</p><button class="main" id="signin">Sign in with Google</button></section>
+  <section id="library" hidden>
+    <h1>OpenChord</h1>
+    <form class="row" id="add"><input id="url" type="url" placeholder="Paste an Ultimate Guitar link" required><button class="main">Add song</button></form>
+    <p id="status" role="status"></p>
+    <input id="search" type="search" placeholder="Search your songs" style="width:100%">
+    <ul id="songs"></ul>
+  </section>
+  <section id="player" hidden>
+    <button id="back">Back to library</button>
+    <h2 id="title"></h2><small id="meta"></small>
+    <pre id="sheet"></pre>
+    <div id="bar" class="row">
+      <button class="main" id="play">Play</button>
+      <input id="speed" type="range" min="4" max="100" aria-label="Scroll speed">
+      <button id="smaller" aria-label="Smaller text">A−</button><button id="bigger" aria-label="Larger text">A+</button>
+    </div>
+  </section>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
