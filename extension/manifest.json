@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "OpenChord for Ultimate Guitar",
+  "version": "1.2",
+  "permissions": ["scripting"],
+  "host_permissions": ["https://tabs.ultimate-guitar.com/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Send this song to OpenChord" },
+  "content_scripts": [{ "matches": ["https://kasperverhoeven.github.io/OpenChord/*"], "js": ["bridge.js"] }]
+}
