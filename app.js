@@ -51,9 +51,11 @@ function list() {
     const li = document.createElement('li'), a = document.createElement('button'), x = document.createElement('button'), sub = document.createElement('small');
     a.className = 'open'; a.textContent = s.title; sub.textContent = s.artist; a.append(sub);
     a.onclick = () => open(s);
+    const ed = document.createElement('button');
+    ed.textContent = 'Edit'; ed.onclick = () => edit(s);
     x.textContent = 'Delete';
     x.onclick = () => confirm(`Delete “${s.title}”?`) && col.doc(s.id).delete();
-    li.append(a, x); return li;
+    li.append(a, ed, x); return li;
   }));
   if (!songs.length) $('songs').textContent = 'No songs yet. Tap “Add song” to add your first one.';
 }
@@ -65,7 +67,8 @@ function open(song) {
   $('meta').textContent = song.artist + (song.capo ? `, capo ${song.capo}` : '');
   const safe = song.content.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   $('sheet').innerHTML = safe.replace(/\r/g, '').replace(/\[\/?tab\]/g, '').replace(/\[ch\](.*?)\[\/ch\]/g, '<b>$1</b>');
-  $('speed').value = song.speed || 20;                        // pixels per second
+  $('speed').value = song.speed || 12;
+  taps = [];                        // pixels per second
   show('player'); scrollTo(0, 0);
 }
 
@@ -94,6 +97,20 @@ addEventListener('keydown', e => {                            // space bar or Bl
 });
 
 let size = 15;
+
+// Tap the beat: assumes 4 beats per line of the sheet
+let taps = [];
+$('tap').onclick = () => {
+  const now = performance.now();
+  if (now - taps.at(-1) > 2500) taps = [];            // long pause = start again
+  taps = [...taps, now].slice(-8);
+  if (taps.length < 4) { $('tap').textContent = `Tap ${4 - taps.length}`; return; }
+  $('tap').textContent = 'Tap';
+  const beat = (now - taps[0]) / (taps.length - 1) / 1000;
+  $('speed').value = parseFloat(getComputedStyle($('sheet')).fontSize) * 1.6 / (4 * beat);
+  $('speed').onchange();
+  if (!playing) setPlaying(true);
+};
 const zoom = d => { size = Math.max(10, Math.min(28, size + d)); $('sheet').style.setProperty('--size', size + 'px'); };
 $('smaller').onclick = () => zoom(-1);
 $('bigger').onclick = () => zoom(1);
@@ -105,13 +122,19 @@ const CHORD = /^[A-G][#b]?(?:maj|min|m|dim|aug|sus|add|\+|°|[#b]?\d|\(|\))*(?:\
 function markChords(text) {
   return text.split('\n').map(line => {
     const words = line.trim().split(/\s+/);
-    const chordLine = words.some(w => CHORD.test(w)) && words.every(w => CHORD.test(w) || /^(\||-|x\d+|\(x\d+\)|N\.?C\.?)$/i.test(w));
+    const chordLine = words.some(w => CHORD.test(w)) && words.every(w => CHORD.test(w) || w.endsWith(':') || /^(\||-|x\d+|\(x\d+\)|N\.?C\.?)$/i.test(w));
     return chordLine ? line.replace(/\S+/g, w => CHORD.test(w) ? `[ch]${w}[/ch]` : w) : line;
   }).join('\n');
 }
 $('manual').onsubmit = e => {
   e.preventDefault();
-  save({ title: $('mtitle').value.trim(), artist: $('martist').value.trim(), content: markChords($('mtext').value), url: 'text-' + Date.now() });
+  const title = $('mtitle').value.trim(), artist = $('martist').value.trim(), text = $('mtext').value;
+  if (editing) {
+    const content = text === plain(editing.content) ? editing.content : markChords(text);
+    col.doc(editing.id).set({ title, artist, content }, { merge: true }).catch(err => alert('Changes not saved: ' + err.message));
+    return tab('songs');
+  }
+  save({ title, artist, content: markChords(text), url: 'text-' + Date.now() });
   e.target.reset();
 };
 
@@ -120,6 +143,7 @@ $('replay').onclick = () => { setPlaying(false); scrollTo(0, 0); rest = 0; setPl
 
 // Bottom tabs in the menu
 function tab(name) {
+  if (editing) stopEdit();
   for (const t of ['songs', 'add']) {
     $(t + 'view').hidden = t !== name;
     $('tab' + t).className = t === name ? 'main' : '';
@@ -128,3 +152,19 @@ function tab(name) {
 }
 $('tabsongs').onclick = () => tab('songs');
 $('tabadd').onclick = () => tab('add');
+
+// Editing reuses the text form, with the chord markers hidden
+let editing = null;
+const plain = c => c.replace(/\r/g, '').replace(/\[\/?(tab|ch)\]/g, '');
+function edit(song) {
+  tab('add');
+  editing = song;
+  $('manual').closest('details').open = true;
+  $('mtitle').value = song.title; $('martist').value = song.artist || ''; $('mtext').value = plain(song.content);
+  $('msave').textContent = 'Save changes'; $('cancel').hidden = false;
+}
+function stopEdit() {
+  editing = null; $('manual').reset();
+  $('msave').textContent = 'Save song'; $('cancel').hidden = true;
+}
+$('cancel').onclick = () => tab('songs');
