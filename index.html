@@ -25,7 +25,7 @@ pre b{color:var(--chord)}
 .dock{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
 .dock>*{max-width:736px;margin-inline:auto}
 .dock.keys>button{margin:0}
-.keys{display:flex;gap:6px;justify-content:center}.keys button{flex:1;max-width:360px;padding:12px 4px}
+.keys{display:flex;gap:6px;justify-content:center}.keys button{flex:1;min-width:0;font-size:15px;max-width:360px;padding:12px 4px}
 #bar label{margin-bottom:8px}#bar input{flex:1;accent-color:var(--chord)}
 [hidden]{display:none!important}
 </style>
@@ -41,7 +41,7 @@ pre b{color:var(--chord)}
       <form id="manual">
         <div class="row"><input id="mtitle" placeholder="Title" required><input id="martist" placeholder="Artist"></div>
         <textarea id="mtext" rows="10" placeholder="Paste chords and lyrics here" required autocorrect="off" autocapitalize="off" spellcheck="false" style="width:100%;margin:8px 0;font:16px 'Red Hat Mono',monospace;color:inherit;background:transparent;border:1px solid var(--line);border-radius:8px;padding:11px"></textarea>
-        <button class="main">Save song</button>
+        <button class="main" id="msave">Save song</button> <button type="button" id="cancel" hidden>Cancel</button>
       </form>
     </details>
     </div>
@@ -56,9 +56,9 @@ pre b{color:var(--chord)}
     <h2 id="title"></h2><small id="meta"></small>
     <pre id="sheet"></pre>
     <div id="bar" class="dock">
-      <label class="row">Speed <input id="speed" type="range" min="4" max="100"></label>
+      <label class="row">Speed <input id="speed" type="range" min="2" max="50" step="0.5"></label>
       <div class="keys">
-        <button id="back">Menu</button><button id="replay">Replay</button><button class="main" id="play">Play</button>
+        <button id="back">Menu</button><button id="replay">Replay</button><button class="main" id="play">Play</button><button id="tap">Tap</button>
         <button id="smaller" aria-label="Smaller text">A−</button><button id="bigger" aria-label="Larger text">A+</button>
       </div>
     </div>
